@@ -1,9 +1,7 @@
 """
 tests/test_risk_engine.py — Unit tests for Risk Engine
 """
-
 from modules.risk_engine import calculate_risk_score
-
 
 def test_high_risk_rsa():
     score = calculate_risk_score(
@@ -13,10 +11,8 @@ def test_high_risk_rsa():
         public_key_algorithm="RSA",
         public_key_size=2048
     )
-
     assert isinstance(score, int)
-    assert score >= 7   # RSA = high quantum risk
-
+    assert score >= 7
 
 def test_low_risk_pqc():
     score = calculate_risk_score(
@@ -26,10 +22,8 @@ def test_low_risk_pqc():
         public_key_algorithm="DILITHIUM",
         public_key_size=4096
     )
-
     assert isinstance(score, int)
-    assert score <= 2   # PQC = low risk
-
+    assert score <= 2
 
 def test_medium_risk_mixed():
     score = calculate_risk_score(
@@ -39,8 +33,7 @@ def test_medium_risk_mixed():
         public_key_algorithm="RSA",
         public_key_size=2048
     )
-
-    assert 3 <= score <= 6   # Mixed crypto = medium risk
+    assert 3 <= score <= 6
 
 def test_weak_tls_version():
     score = calculate_risk_score(
@@ -50,9 +43,7 @@ def test_weak_tls_version():
         public_key_algorithm="RSA",
         public_key_size=1024
     )
-
-    assert score >= 8   # Weak TLS + weak key = very high risk
-
+    assert score >= 8
 
 def test_strong_but_not_quantum_safe():
     score = calculate_risk_score(
@@ -62,9 +53,7 @@ def test_strong_but_not_quantum_safe():
         public_key_algorithm="ECDSA",
         public_key_size=384
     )
-
-    assert 4 <= score <= 7   # Strong classical ≠ quantum safe
-
+    assert 4 <= score <= 7
 
 def test_missing_data():
     score = calculate_risk_score(
@@ -74,10 +63,8 @@ def test_missing_data():
         public_key_algorithm=None,
         public_key_size=None
     )
-
     assert isinstance(score, int)
-    assert score >= 5   # Unknown = risky assumption
-
+    assert score >= 5
 
 def test_score_bounds():
     score = calculate_risk_score(
@@ -87,9 +74,7 @@ def test_score_bounds():
         public_key_algorithm="DILITHIUM",
         public_key_size=4096
     )
-
     assert 0 <= score <= 10
-
 
 def test_deterministic_behavior():
     params = dict(
@@ -99,12 +84,9 @@ def test_deterministic_behavior():
         public_key_algorithm="RSA",
         public_key_size=2048
     )
-
     score1 = calculate_risk_score(**params)
     score2 = calculate_risk_score(**params)
-
-    assert score1 == score2  # Same input → same output
-
+    assert score1 == score2
 
 def test_risk_increases_with_weaker_keys():
     strong = calculate_risk_score(
@@ -114,7 +96,6 @@ def test_risk_increases_with_weaker_keys():
         public_key_algorithm="RSA",
         public_key_size=4096
     )
-
     weak = calculate_risk_score(
         tls_version="TLS 1.2",
         cipher_suite="RSA_WITH_AES_128_CBC",
@@ -122,5 +103,4 @@ def test_risk_increases_with_weaker_keys():
         public_key_algorithm="RSA",
         public_key_size=1024
     )
-
     assert weak > strong
